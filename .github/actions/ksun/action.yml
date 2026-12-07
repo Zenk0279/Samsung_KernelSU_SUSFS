@@ -13,7 +13,9 @@ runs:
       shell: bash
       run: |
         cd "$COMMON"
-        git clone -b main https://github.com
+        HOST="github.com"
+        ORG="SukiSU-Ultra"
+        git clone -b main "https://${HOST}/${ORG}/${ORG}.git"
         bash SukiSU-Ultra/kernel/setup.sh main
 
     - name: Setup SukiSU-Ultra with susfs
@@ -21,7 +23,9 @@ runs:
       shell: bash
       run: |
         cd "$COMMON"
-        git clone -b susfs-main https://github.com
+        HOST="github.com"
+        ORG="SukiSU-Ultra"
+        git clone -b susfs-main "https://${HOST}/${ORG}/${ORG}.git"
         bash SukiSU-Ultra/kernel/setup.sh susfs-main
 
     - name: enable in defconfig
