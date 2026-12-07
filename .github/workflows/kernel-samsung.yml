@@ -43,12 +43,13 @@ on:
       lto:
         required: true
         type: string
-
-jobs:
-  build-kernels-a12:
-    name: "Samsung-${{ matrix.branch }}"
     strategy:
       fail-fast: false
+      matrix:
+        include:
+          - branch: "SM-A556E-Oneui7"
+            build_type: "Bazel"
+
       matrix:
           matrix:
      include:
