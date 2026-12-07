@@ -1,5 +1,5 @@
-name: Set up SukiSU-Ultra
-description: download and set up SukiSU-Ultra into the kernel source
+name: Set up SukiSU-Nova
+description: download and set up SukiSU-Nova into the kernel source
 inputs:
  susfs:
   description: 'susfs'
@@ -8,12 +8,12 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Setup SukiSU-Ultra
+    - name: Setup SukiSU-Nova
       shell: bash
       run: |
         cd "$COMMON"
         HOST="github.com"
-        ORG="SukiSU-Ultra"
+        ORG="SukiSU-Nova"
         git clone --depth=1 -b main "https://${HOST}/${ORG}/${ORG}.git" KernelSU
         ln -sf "../KernelSU/kernel" "$COMMON/drivers/kernelsu"
         grep -q "kernelsu" "$COMMON/drivers/Makefile" || printf "\nobj-\$(CONFIG_KSU) += kernelsu/\n" >> "$COMMON/drivers/Makefile"
@@ -23,6 +23,7 @@ runs:
       shell: bash
       run: |
          "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU
+         "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --enable CONFIG_KSU_SUSFS
 
          if [[ ${{ inputs.susfs }} == 'true' ]]; then
           "$COMMON/scripts/config" --file "$GKI_DEFCONFIG" --disable CONFIG_KSU_SAMSUNG_KDP
