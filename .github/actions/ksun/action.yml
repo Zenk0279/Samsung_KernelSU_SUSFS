@@ -13,13 +13,21 @@ runs:
       shell: bash
       run: |
         cd "$COMMON"
-        curl -LSs "https://githubusercontent.com" | bash -s main
+            - name: Setup SukiSU-Ultra with no susfs
+      if: inputs.susfs == 'false'
+      shell: bash
+      run: |
+        cd "$COMMON"
+        OWNER="SukiSU-Ultra"
+        curl -LSs "https://githubusercontent.com{OWNER}/${OWNER}/main/kernel/setup.sh" | bash -s main
 
     - name: Setup SukiSU-Ultra with susfs
       if: inputs.susfs == 'true'
       shell: bash
       run: |
         cd "$COMMON"
+        OWNER="SukiSU-Ultra"
+        curl -LSs "https://githubusercontent.com{OWNER}/${OWNER}/susfs-main/kernel/setup.sh" | bash -s susfs-main
         curl -LSs "https://githubusercontent.com" | bash -s susfs-main
 
     - name: enable in defconfig
