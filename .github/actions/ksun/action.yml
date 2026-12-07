@@ -14,8 +14,10 @@ runs:
         cd "$COMMON"
         HOST="github.com"
         ORG="SukiSU-Ultra"
-        git clone -b main "https://${HOST}/${ORG}/${ORG}.git"
-        bash SukiSU-Ultra/kernel/setup.sh builtin
+        git clone --depth=1 -b main "https://${HOST}/${ORG}/${ORG}.git" KernelSU
+        ln -sf "../KernelSU/kernel" "$COMMON/drivers/kernelsu"
+        grep -q "kernelsu" "$COMMON/drivers/Makefile" || printf "\nobj-\$(CONFIG_KSU) += kernelsu/\n" >> "$COMMON/drivers/Makefile"
+        grep -q 'drivers/kernelsu/Kconfig' "$COMMON/drivers/Kconfig" || sed -i '/endmenu/i\source "drivers/kernelsu/Kconfig"' "$COMMON/drivers/Kconfig"
 
     - name: enable in defconfig
       shell: bash
@@ -32,13 +34,10 @@ runs:
     - name: Extract KSU Version Info and inject into Kbuild
       shell: bash
       run: |
-        cd "$COMMON/SukiSU-Ultra"
-        git fetch origin main 2>/dev/null || true
-        
-        KSU_GIT_VERSION=$(git rev-list --count "refs/remotes/origin/main" 2>/dev/null || echo "1000")
-        KSU_GIT_TAG=$(git describe --tags --abbrev=0 "refs/remotes/origin/main" 2>/dev/null || echo "v3.0.0")
-        KSU_COMMIT=$(git rev-parse --short "refs/remotes/origin/main" 2>/dev/null || echo "unknown")
-        KSU_VERSION=$((10000 + KSU_GIT_VERSION + 200))
+        cd "$COMMON/KernelSU"
+        KSU_GIT_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v3.0.0")
+        KSU_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+        KSU_VERSION="13000"
 
         cd kernel
         sed -i "s/^KSU_VERSION_FALLBACK := 1$/KSU_VERSION_FALLBACK := ${KSU_VERSION}/" Kbuild || true
