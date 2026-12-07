@@ -8,25 +8,14 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Setup SukiSU-Ultra with no susfs
-      if: inputs.susfs == 'false'
+    - name: Setup SukiSU-Ultra
       shell: bash
       run: |
         cd "$COMMON"
         HOST="github.com"
         ORG="SukiSU-Ultra"
         git clone -b main "https://${HOST}/${ORG}/${ORG}.git"
-        bash SukiSU-Ultra/kernel/setup.sh main
-
-    - name: Setup SukiSU-Ultra with susfs
-      if: inputs.susfs == 'true'
-      shell: bash
-      run: |
-        cd "$COMMON"
-        HOST="github.com"
-        ORG="SukiSU-Ultra"
-        git clone -b susfs-main "https://${HOST}/${ORG}/${ORG}.git"
-        bash SukiSU-Ultra/kernel/setup.sh susfs-main
+        bash SukiSU-Ultra/kernel/setup.sh builtin
 
     - name: enable in defconfig
       shell: bash
@@ -44,17 +33,11 @@ runs:
       shell: bash
       run: |
         cd "$COMMON/SukiSU-Ultra"
-
-        BRANCH_NAME="main"
-        if [[ ${{ inputs.susfs }} == 'true' ]]; then
-          BRANCH_NAME="susfs-main"
-        fi
-
-        git fetch origin "$BRANCH_NAME" 2>/dev/null || true
+        git fetch origin main 2>/dev/null || true
         
-        KSU_GIT_VERSION=$(git rev-list --count "refs/remotes/origin/$BRANCH_NAME" 2>/dev/null || echo "1000")
-        KSU_GIT_TAG=$(git describe --tags --abbrev=0 "refs/remotes/origin/$BRANCH_NAME" 2>/dev/null || echo "v3.0.0")
-        KSU_COMMIT=$(git rev-parse --short "refs/remotes/origin/$BRANCH_NAME" 2>/dev/null || echo "unknown")
+        KSU_GIT_VERSION=$(git rev-list --count "refs/remotes/origin/main" 2>/dev/null || echo "1000")
+        KSU_GIT_TAG=$(git describe --tags --abbrev=0 "refs/remotes/origin/main" 2>/dev/null || echo "v3.0.0")
+        KSU_COMMIT=$(git rev-parse --short "refs/remotes/origin/main" 2>/dev/null || echo "unknown")
         KSU_VERSION=$((10000 + KSU_GIT_VERSION + 200))
 
         cd kernel
