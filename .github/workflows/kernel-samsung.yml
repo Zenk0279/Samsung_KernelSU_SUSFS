@@ -43,6 +43,10 @@ on:
       lto:
         required: true
         type: string
+
+jobs:
+  build-kernels-a12:
+    name: "Samsung-${{ matrix.branch }}"
     strategy:
       fail-fast: false
       matrix:
@@ -50,12 +54,6 @@ on:
           - branch: "SM-A556E-Oneui7"
             build_type: "Bazel"
 
-      matrix:
-          matrix:
-     include:
-       - branch: "SM-A556E-Oneui7"
-         build_type: "Bazel"
-         
     uses: ./.github/workflows/build.yml
     secrets: inherit
     with:
@@ -73,4 +71,3 @@ on:
       optimization: ${{ inputs.optimization }}
       ttl: ${{ inputs.ttl }}
       lto: ${{ inputs.lto }}
-
